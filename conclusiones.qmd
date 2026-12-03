@@ -1,0 +1,27 @@
+---
+title: "Conclusiones"
+---
+
+## Conclusiones
+
+- Nuestra cónica, $x^2-2xy+y^2-4=0$, tiene discriminante $B^2-4AC=0$ pero resultó **degenerada**: se factoriza como $(x-y-2)(x-y+2)=0$, dos rectas paralelas.
+- Como $A=C$, el ángulo que elimina el término $xy$ es $\theta=45^\circ$; la comprobación con la matriz de rotación de NumPy dio un error máximo menor que $10^{-14}$.
+- Al ser degenerada no hay vértice, foco ni directriz, y la definición como lugar geométrico se reduce a puntos a distancia constante $\sqrt{2}$ de la recta $y=x$.
+- Para Monte Carlo acotamos la franja a $|u|\le 5$ (decisión del equipo, consultada con la profesora); el error baja como $1/\sqrt{N}$.
+
+## Distribución del trabajo
+
+| Integrante | Qué hizo |
+|---|---|
+| Flores Juárez Fernanda Marien | Análisis algebraico y transformación con matrices. |
+| Martinez Carrera Sabina Abril | Funciones del proyecto y estimación del área con Monte Carlo. |
+| Tellez Avendaño Hannah | Repositorio, sitio web y visualización 2D. |
+| Peñaflor Rojas Yahir Santiago | Lugar geométrico y visualización 3D interactiva. |
+
+## Referencias
+
+- Hoja de ejercicios *Curvas y Lugares Geométricos*, Geometría Analítica, semestre 2027-1.
+- Libro del Taller de Cómputo (capítulos de SymPy, NumPy, visualización, números aleatorios y Quarto).
+- SymPy: resolución de ecuaciones y simplificación.
+- Quarto: crear un sitio web y publicar en GitHub Pages.
+- Uso de IA: usamos Claude (Anthropic) como apoyo para organizar el proyecto y revisar los errores de `funciones.py`. (Completar: qué entendimos y revisamos nosotros.)
