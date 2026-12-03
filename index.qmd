@@ -1,0 +1,41 @@
+---
+title: "Atlas de cónicas: equipo 10"
+jupyter: python3
+---
+
+```{python}
+#| echo: false
+import numpy as np
+import sympy as sp
+from funciones import x, y, coeficientes, clasificar_conica, es_degenerada, angulo_rotacion
+
+F = x**2 - 2*x*y + y**2 - 4
+A, B, C, D, E, F0 = coeficientes(F)
+tipo = clasificar_conica(A, B, C)
+degenerada = es_degenerada(A, B, C, D, E, F0)
+theta_grados = float(sp.deg(angulo_rotacion(A, B, C)))
+```
+
+## Integrantes
+
+- Flores Juárez Fernanda Marien
+- Martinez Carrera Sabina Abril
+- Tellez Avendaño Hannah
+- Peñaflor Rojas Yahir Santiago
+
+## Cónica asignada
+
+$$x^2 - 2xy + y^2 - 4 = 0$$
+
+## Resumen de resultados
+
+| Resultado | Valor |
+|---|---|
+| Discriminante $B^2-4AC$ | `{python} str(B**2 - 4*A*C)` |
+| Clasificación | `{python} tipo` |
+| ¿Degenerada? | `{python} "sí" if degenerada else "no"` |
+| Ángulo de rotación $\theta$ | `{python} f"{theta_grados:.0f}"`° |
+| Forma canónica | $v^2 = 2$, es decir, $v=\pm\sqrt{2}$ |
+| Rectas en $(x,y)$ | $y=x+2$ y $y=x-2$ |
+
+La cónica resultó ser **degenerada**: dos rectas paralelas. En las demás páginas explicamos cómo lo tratamos.
