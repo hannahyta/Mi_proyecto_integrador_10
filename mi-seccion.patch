@@ -1,0 +1,46 @@
+--- a/visualizacion.qmd
++++ b/visualizacion.qmd
+@@ -52,3 +52,43 @@
+ 
+ En la @fig-2d se ve que las dos rectas son paralelas al eje $u$ y están a distancia $\sqrt{2}$ de él.
+ 
++## Matriz de rotación
++
++Las ecuaciones de rotación de clase son
++
++$$x = x'\cos\theta - y'\sin\theta, \qquad y = x'\sin\theta + y'\cos\theta.$$
++
++Si escribimos el producto de la matriz de rotación por el vector $(x',y')$, cada renglón da una de esas ecuaciones:
++
++$$\begin{pmatrix} x \\ y \end{pmatrix} = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}\begin{pmatrix} x' \\ y' \end{pmatrix} = \begin{pmatrix} x'\cos\theta - y'\sin\theta \\ x'\sin\theta + y'\cos\theta \end{pmatrix}.$$
++
++El primer renglón (multiplicado por el vector) es la ecuación de $x$ y el segundo es la de $y$: por eso las dos ecuaciones son lo mismo que el producto matricial. En el proyecto $x'=u$ y $y'=v$. Lo desarrollamos con SymPy:
++
++```{python}
++th = sp.symbols("theta", real=True)
++R = sp.Matrix([[sp.cos(th), -sp.sin(th)], [sp.sin(th), sp.cos(th)]])
++vec = sp.Matrix([u, v])
++producto = R * vec
++display(Math(sp.latex(sp.Matrix([x, y])) + "=" + sp.latex(R) + sp.latex(vec)
++             + "=" + sp.latex(producto)))
++display(Math(r"\text{Con } \theta=\pi/4:\quad " + sp.latex(sp.simplify(producto.subs(th, sp.pi/4)))))
++display(Math(r"\det R = " + sp.latex(sp.simplify(R.det()))))
++```
++
++### Comprobación numérica con NumPy
++
++Parametrizamos la forma canónica $v=\pm\sqrt{2}$ con $u=s$, la giramos con la matriz de rotación y comprobamos que cae sobre la cónica original.
++
++```{python}
++s = np.linspace(-5, 5, 400)
++canonica = np.vstack([np.concatenate([s, s]),
++                      np.concatenate([np.full_like(s, np.sqrt(2)),
++                                      np.full_like(s, -np.sqrt(2))])])
++R_np = matriz_rotacion(theta)
++girada = R_np @ canonica          # forma (2, 800): filas x, y
++error = np.abs(f(girada[0], girada[1]))
++error_max = error.max()
++```
++
++El error máximo al evaluar $F(x,y)$ en los 800 puntos girados es `{python} f"{error_max:.2e}"`, es decir, cero salvo errores de redondeo. Esto confirma la estrategia del caso $A=C$ con $\theta=45^\circ$: al girar la forma canónica ese ángulo, volvemos exactamente a la cónica original.
++
