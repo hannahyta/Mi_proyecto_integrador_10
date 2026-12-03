@@ -1,0 +1,104 @@
+---
+title: "Monte Carlo"
+jupyter: python3
+---
+
+```{python}
+import numpy as np
+import sympy as sp
+import matplotlib.pyplot as plt
+from funciones import x, y, u, v, angulo_rotacion, matriz_rotacion
+
+# Parámetros de la simulación
+SEMILLA = 2026
+N = 100_000
+L = 5          # la región se acota a |u| <= L
+
+F = x**2 - 2*x*y + y**2 - 4
+f = sp.lambdify((x, y), F, "numpy")
+R_np = matriz_rotacion(angulo_rotacion(1, -2, 1))
+```
+
+## La región
+
+La cónica son dos rectas paralelas, así que la región entre ellas es infinita. **Decisión del equipo:** acotamos la franja a $|u|\le 5$ para tener un área finita. Elegimos $L=5$ porque deja una región más larga que ancha (largo $10$, ancho $2\sqrt{2}$), se ve bien en las gráficas y permite que la caja de lanzamiento sea pequeña. La región es
+
+$$\{(x,y) : F(x,y)\le 0,\ |u|\le 5\},$$
+
+que en las coordenadas $(u,v)$ es el rectángulo $-5\le u\le 5$, $-\sqrt{2}\le v\le\sqrt{2}$. La rotación tiene $\det R=1$, así que conserva el área.
+
+## Valor exacto
+
+```{python}
+area_exacta = sp.integrate(1, (u, -L, L), (v, -sp.sqrt(2), sp.sqrt(2)))
+exacta = float(area_exacta)
+display_exacta = sp.latex(area_exacta)
+```
+
+El valor exacto es $A = \int_{-5}^{5}\int_{-\sqrt{2}}^{\sqrt{2}} dv\,du = 20\sqrt{2} \approx$ `{python} f"{exacta:.4f}"`.
+
+## Estimación
+
+Lanzamos $N=$ `{python} f"{N:,}"` puntos uniformes (semilla `{python} SEMILLA`) en la caja $[-5,5]\times[-2,2]$ de área $40$. Giramos cada punto con la matriz de rotación y contamos los que cumplen $F(x,y)\le 0$.
+
+```{python}
+rng = np.random.default_rng(SEMILLA)
+caja_u, caja_v = L, 2
+area_caja = 2*caja_u * 2*caja_v
+
+U = rng.uniform(-caja_u, caja_u, N)
+V = rng.uniform(-caja_v, caja_v, N)
+XY = R_np @ np.vstack([U, V])               # coordenadas originales
+dentro = f(XY[0], XY[1]) <= 0
+
+estimada = area_caja * dentro.mean()
+error_abs = abs(estimada - exacta)
+```
+
+El área estimada es `{python} f"{estimada:.4f}"` frente a `{python} f"{exacta:.4f}"` del valor exacto; el error absoluto es `{python} f"{error_abs:.4f}"` (`{python} f"{100*error_abs/exacta:.2f}"` %).
+
+### ¿Cuántos puntos cayeron dentro?
+
+En la @fig-muestreo se muestran los primeros 3 000 lanzamientos en los ejes rotados. Para el cálculo usamos todos los puntos: de `{python} int(N)`, quedaron dentro `{python} int(dentro.sum())` y fuera `{python} int((~dentro).sum())`. La fracción de aciertos fue `{python} f"{dentro.mean():.5f}"`. Multiplicar esa fracción por el área de la caja ($40$) da el área estimada.
+
+```{python}
+#| label: fig-muestreo
+#| fig-cap: "Puntos dentro y fuera de la franja en coordenadas rotadas."
+fig, ax = plt.subplots(figsize=(8, 4))
+u_muestra, v_muestra = U[:3000], V[:3000]
+aciertos = dentro[:3000]
+for mascara, color, etiqueta in [(aciertos, "teal", "Dentro"), (~aciertos, "darkorange", "Fuera")]:
+    ax.scatter(u_muestra[mascara], v_muestra[mascara], s=4, color=color, label=etiqueta)
+for borde in [-np.sqrt(2), np.sqrt(2)]:
+    ax.axhline(borde, color="black", linewidth=1)
+ax.set(xlim=(-L, L), ylim=(-2, 2), xlabel="u", ylabel="v", title="Lanzamientos entre las dos rectas paralelas")
+ax.set_aspect("equal")
+ax.legend()
+plt.show()
+```
+
+## Convergencia
+
+```{python}
+#| label: fig-convergencia
+#| fig-cap: "Error absoluto de la estimación de Monte Carlo contra el número de puntos (escala logarítmica) y la referencia $C/\\sqrt{N}$."
+Ns = np.unique(np.logspace(1, np.log10(N), 60).astype(int))
+acumulado = np.cumsum(dentro)
+estimaciones = area_caja * acumulado[Ns - 1] / Ns
+errores = np.abs(estimaciones - exacta)
+
+p = exacta / area_caja
+C = area_caja * np.sqrt(p * (1 - p))
+
+fig, ax = plt.subplots(figsize=(7, 4))
+ax.loglog(Ns, errores, "o-", markersize=3, label="error observado")
+ax.loglog(Ns, C / np.sqrt(Ns), "r--", label=r"referencia $C/\sqrt{N}$")
+ax.set_xlabel("número de puntos $N$")
+ax.set_ylabel("error absoluto")
+ax.set_title("Convergencia del método de Monte Carlo")
+ax.legend()
+ax.grid(alpha=0.3, which="both")
+plt.show()
+```
+
+En la @fig-convergencia el error baja aproximadamente como $1/\sqrt{N}$: para dividir el error entre $10$ hacen falta $100$ veces más puntos.
